@@ -1,0 +1,37 @@
+id = "dev.idy.study-pk"
+version = "0.1.0"
+name = "Study PK"
+kind = "app"
+category = "game"
+description = "A same-screen quiz fighting game for two: pick a stage and a historical hero, then race your rival to the right answer, because whoever answers first lands the hit."
+subcategories = []
+color = "#2A1D63"
+license = "MIT"
+runtime = 1
+icon = "assets/icon.png"
+
+[names]
+zh-CN = "知识擂台"
+
+[descriptions]
+zh-CN = "同屏双人知识格斗：选场景、选历史名人，和对手抢答，谁先答对谁出招。"
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/study-pk"
+
+[[packages]]
+target = "x86_64-pc-windows-msvc"
+tier = "full"
+entry = "bin/study-pk.exe"
+
+[[packages]]
+target = "aarch64-apple-darwin"
+tier = "full"
+entry = "bin/study-pk"
+
+[[packages]]
+target = "x86_64-apple-darwin"
+tier = "full"
+entry = "bin/study-pk"

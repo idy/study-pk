@@ -1,0 +1,6 @@
+*.sh text eol=lf
+scripts/zig-cc text eol=lf
+*.png binary
+*.ttf binary
+*.otf binary
+*.wav binary

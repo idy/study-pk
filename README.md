@@ -1,0 +1,58 @@
+# Study PK · 知识擂台
+
+A same-screen, two-player quiz fighting game for Gizlet handhelds and desktops. Two friends share one R36S: each picks a historical hero, then both race to answer the same question. Whoever locks in the right answer first makes their hero attack.
+
+It is built for a quick break between classes: a round lasts about two minutes and the next one starts right away.
+
+## Agreed first scope
+
+- Flow: choose a stage → each player chooses a hero → VS intro → battle → results → rematch or back.
+- Four stages, each with its own subject and about 30 offline questions: the palace (classical poetry and Chinese history), the observatory (natural science), the map hall (geography) and the academy (English words).
+- Six heroes drawn as pixel fighters: Cao Cao, Isaac Newton, Napoleon, Hua Mulan, Leonardo da Vinci and Li Bai.
+- Battle: the question is at the top and six answers sit in a 2×3 grid below. Each player moves their own cursor and confirms with their own button. The first correct answer attacks; three correct in a row fires a special move. A wrong answer locks that player out for about a second while the rival can still answer. A round ends when a hero's health reaches zero or the 99-second clock runs out.
+- Basic sound effects and a bundled Chinese font.
+- Left out of this version: online play, single-player campaign, custom question banks, music and more heroes.
+
+## Controls
+
+| Action | 1P | 2P |
+| --- | --- | --- |
+| R36S | Left stick or D-pad to move, L1 to confirm | Right stick to move, R1 to confirm |
+| Keyboard | `W` `A` `S` `D`, `F` to confirm, `R` to go back | Arrow keys, `Enter` to confirm, `Backspace` to go back |
+| Two gamepads | Gamepad 1: stick or D-pad, A or L1 | Gamepad 2: stick or D-pad, A or R1 |
+
+B (or `Esc`) goes back on menus. Start pauses a battle; Select returns to the Launcher from the title screen.
+
+## Platforms
+
+Gizlet OS on the R36S (640×480), Windows x64 and macOS (Apple silicon and Intel).
+
+## Development
+
+Toolchain: Rust 1.88 or newer with `rustup`, CMake (raylib-sys builds desktop raylib with it), and Python 3.11 or newer for packaging. Device packages also need zig 0.17 and a Gizlet runtime 1 `libraylib.so`, built from [gizlet/os](https://github.com/gizlet/os) with `bazel build --config=r36s //runtime:raylib`.
+
+| Command | Does |
+| --- | --- |
+| `./scripts/dev.sh run` | Runs the game in a desktop window with keyboard and gamepad input |
+| `./scripts/dev.sh build` | Builds the desktop executable |
+| `./scripts/dev.sh test` | Runs the rule and question-bank tests |
+| `./scripts/dev.sh package [TARGET...]` | Writes `.gzl` packages to `dist/`; no target builds the Gizlet OS package with `GIZLET_RAYLIB_LIB` set |
+
+On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin`. Set `PYTHON` when `python3` is older than 3.11. On Windows, install Visual Studio's C++ tools, CMake and LLVM, and run the commands from Git Bash.
+
+## Key files
+
+- `src/main.rs`: window, main loop and scaling the 640×480 canvas to the window.
+- `src/game.rs`: the screens: stage select, hero select, VS intro, battle, results and pause.
+- `src/rules.rs`: battle rules, question banks and the answer grid, with their tests.
+- `src/input.rs`: maps the keyboard, gamepads and the handheld's controls to two players. `src/evdev.rs` reads the handheld on Gizlet OS.
+- `src/gfx.rs`: font, sprites, backgrounds and sound effects.
+- `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
+- `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
+- `gizlet.toml`: Store metadata and the packages for each platform.
+- `scripts/package.sh`, `scripts/pack.py`: build and pack `.gzl` files.
+- `assets/`: fighters, stages, font and sounds. Sources and licenses are in `ASSETS.md`.
+
+## License
+
+Code is MIT-licensed, see `LICENSE`. `scripts/zig-cc` and `scripts/pack.py` are adapted from [gizlet/overeaten](https://github.com/gizlet/overeaten) (MIT). Asset credits are in `ASSETS.md`.
