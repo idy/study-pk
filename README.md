@@ -46,13 +46,13 @@ On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin 
 - `src/game.rs`: the screens: stage select, hero select, VS intro, battle, results and pause.
 - `src/rules.rs`: battle rules, question banks and the answer grid, with their tests.
 - `src/input.rs`: maps the keyboard, gamepads and the handheld's controls to two players. `src/evdev.rs` reads the handheld on Gizlet OS.
-- `src/gfx.rs`: font, sprites, backgrounds and sound effects.
+- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.1.1. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
 - `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
 - `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
 - `gizlet.toml`: Store metadata and the packages for each platform.
 - `store/`: Store listing art and its sources. `store/make_art.py` builds the cover and icon from `store/sheets/` and copies screenshots made with the capture mode; `store/about/` holds the long descriptions.
 - `scripts/package.sh`, `scripts/pack.py`: build and pack `.gzl` files.
-- `assets/`: fighters, stages, font and sounds. Sources and licenses are in `ASSETS.md`.
+- `assets/`: fighters, stages, questions and sounds. Sources and licenses are in `ASSETS.md`.
 
 ## Store art
 
@@ -63,6 +63,8 @@ python3 store/make_art.py /tmp/study-pk-shots   # needs Pillow
 ```
 
 Then review `store/cover.png`, `store/icon.png` (and its 64×64 preview) and `store/screenshots/` before committing.
+
+Set `STUDY_PK_CAPTURE_LAYOUT=1` during capture to exercise a long bilingual question and four mixed-language answers in the six-cell grid. Run once with the Runtime font directory and once with an empty directory to check both font paths at 640×480.
 
 ## License
 

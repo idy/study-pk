@@ -1,7 +1,9 @@
-//! Drawing helpers: colours, the bundled CJK font, sprites anchored at the
+//! Drawing helpers: colours, Runtime-aware text, sprites anchored at the
 //! feet, cropped backgrounds and sound effects.
 
 use raylib_sys::{self as ffi, Color, Rectangle, Texture2D, Vector2};
+use rayui::{paint::Painter, platform::fonts::{Fonts, Weight}, theme::Theme};
+use std::cell::{RefCell, RefMut};
 use std::ffi::CString;
 use std::path::{Path, PathBuf};
 
@@ -162,64 +164,62 @@ pub fn portrait(s: &Sprite, x: f32, y: f32, w: f32, h: f32, flip: bool) {
     unsafe { ffi::DrawTexturePro(s.tex, src, rect(x, y, w, h), v(0.0, 0.0), 0.0, WHITE) }
 }
 
-/// The bundled font, loaded with every character the game can show.
-pub struct Text {
-    small: ffi::Font,
-    large: ffi::Font,
-}
-
-fn find_font(dir: &Path) -> Option<PathBuf> {
-    let mut fonts: Vec<PathBuf> = std::fs::read_dir(dir.join("assets/fonts"))
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| matches!(x.to_str(), Some("ttf" | "otf"))))
-        .collect();
-    fonts.sort();
-    fonts.into_iter().next()
-}
-
-fn load_font(path: Option<&Path>, size: i32, codepoints: &mut [i32]) -> ffi::Font {
-    unsafe {
-        let f = match path {
-            Some(p) => ffi::LoadFontEx(cstr(&p.to_string_lossy()).as_ptr(), size, codepoints.as_mut_ptr(), codepoints.len() as i32),
-            None => ffi::GetFontDefault(),
-        };
-        ffi::SetTextureFilter(f.texture, ffi::TextureFilter::TEXTURE_FILTER_BILINEAR as i32);
-        f
-    }
-}
+pub struct Text(RefCell<Painter>);
 
 impl Text {
-    /// Loads the font with the printable ASCII range and every other
-    /// character found in `sources`.
-    pub fn load(dir: &Path, sources: &[&str]) -> Text {
-        let mut codepoints: Vec<i32> = (32..127).collect();
-        for s in sources {
-            codepoints.extend(s.chars().filter(|c| *c as u32 >= 127).map(|c| c as i32));
-        }
-        codepoints.sort_unstable();
-        codepoints.dedup();
-        let path = find_font(dir);
-        let small = load_font(path.as_deref(), 24, &mut codepoints);
-        let large = load_font(path.as_deref(), 56, &mut codepoints);
-        Text { small, large }
+    pub fn load(sources: &[&str]) -> Text {
+        let mut painter = Painter::new(Fonts::new(sources.iter().copied()), Theme::default());
+        painter.scale = 1.0;
+        Text(RefCell::new(painter))
     }
 
-    fn font(&self, size: f32) -> ffi::Font {
-        if size <= 26.0 {
-            self.small
-        } else {
-            self.large
-        }
+    pub fn begin_frame(&self) {
+        self.0.borrow_mut().begin_frame();
+    }
+
+    fn painter(&self, size: f32) -> (RefMut<'_, Painter>, Weight) {
+        let mut painter = self.0.borrow_mut();
+        let (atlas_px, weight) = if size <= 26.0 { (24.0, Weight::Regular) } else { (56.0, Weight::Bold) };
+        painter.dpi = atlas_px / size;
+        (painter, weight)
     }
 
     pub fn width(&self, s: &str, size: f32) -> f32 {
-        unsafe { ffi::MeasureTextEx(self.font(size), cstr(s).as_ptr(), size, 0.0).x }
+        let (mut painter, weight) = self.painter(size);
+        painter.measure(s, size, weight)
     }
 
     pub fn draw(&self, s: &str, x: f32, y: f32, size: f32, c: Color) {
-        unsafe { ffi::DrawTextEx(self.font(size), cstr(s).as_ptr(), v(x.round(), y.round()), size, 0.0, c) }
+        let (mut painter, weight) = self.painter(size);
+        painter.text(s, x, y, size, weight, c);
+    }
+
+    pub fn in_box(&self, text: &str, bounds: Rectangle, sizes: &[f32], color: Color) {
+        for &size in sizes {
+            let (mut painter, weight) = self.painter(size);
+            let lines = if painter.measure(text, size, weight) <= bounds.width && !text.contains('\n') {
+                vec![text.to_owned()]
+            } else {
+                painter.wrap(text, bounds.width, size, weight)
+            };
+            let capacity = (bounds.height / size) as usize;
+            if lines.len() > capacity && Some(&size) != sizes.last() {
+                continue;
+            }
+            let count = lines.len().min(capacity);
+            let top = bounds.y + (bounds.height - count as f32 * size) / 2.0;
+            for (index, line) in lines.iter().take(count).enumerate() {
+                let shortened;
+                let line = if index + 1 == count && count < lines.len() {
+                    shortened = painter.fit(&format!("{line}…"), bounds.width, size, weight);
+                    &shortened
+                } else {
+                    line
+                };
+                painter.text_center(line, bounds.x + bounds.width / 2.0, top + (index as f32 + 0.5) * size, size, weight, color);
+            }
+            break;
+        }
     }
 
     pub fn center(&self, s: &str, cx: f32, y: f32, size: f32, c: Color) {

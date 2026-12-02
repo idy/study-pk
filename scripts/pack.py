@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tomllib
 import zipfile
@@ -28,6 +29,13 @@ for key in ("target", "tier", "entry"):
     manifest[key] = package[key]
 if not (app / package["entry"]).is_file():
     sys.exit(f"entry {package['entry']} is missing from {app}")
+metadata = json.loads(subprocess.check_output([
+    "cargo", "metadata", "--locked", "--offline", "--format-version=1", "--filter-platform", target,
+]))
+rayui = next(Path(pkg["manifest_path"]).parent for pkg in metadata["packages"] if pkg["name"] == "rayui")
+shutil.copyfile(rayui / "LICENSE", app / "licenses/rayui-MIT.txt")
+for notice in ("Inter-OFL.txt", "SpaceGrotesk-OFL.txt", "DroidSansFallback-LICENSE.txt"):
+    shutil.copyfile(rayui / "fonts" / notice, app / "licenses" / notice)
 manifest["icon"] = "icon.png"
 shutil.copyfile(spec["icon"], app / manifest["icon"])
 (app / "manifest.json").write_text(

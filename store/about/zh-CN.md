@@ -26,4 +26,4 @@
 
 ## 鸣谢
 
-代码、角色立绘、场景、音效和题库均属知识擂台项目，采用 MIT 许可。中文字体为 Noto Sans SC，采用 SIL Open Font License。
+代码、角色立绘、场景、音效和题库均属知识擂台项目，采用 MIT 许可。游戏优先使用系统提供的 Gizlet Sans。内置回退字体为 Inter、Space Grotesk（SIL Open Font License）和 Droid Sans Fallback（Apache 2.0）。

@@ -54,8 +54,7 @@ for target in "$@"; do
     mkdir -p "$out/bin" "$out/licenses"
     cp "target/$target/release/$exe" "$out/bin/$exe"
     cp -R assets "$out/assets"
-    rm -rf "$out/assets/licenses" "$out/assets/icon.png"
+    rm -f "$out/assets/icon.png"
     cp LICENSE "$out/licenses/study-pk-MIT.txt"
-    cp assets/licenses/* "$out/licenses/"
     "$PYTHON" scripts/pack.py "$out" "$target"
 done

@@ -75,7 +75,7 @@ impl Assets {
     pub fn load(dir: &Path) -> Assets {
         let mut sources = vec![include_str!("game.rs"), include_str!("rules.rs")];
         sources.extend(STAGES.iter().map(|s| s.bank));
-        let text = Text::load(dir, &sources);
+        let text = Text::load(&sources);
         let heroes = HEROES
             .iter()
             .map(|h| {
@@ -761,14 +761,8 @@ impl Game {
         let prompt = &b.round.prompt;
         let live = self.screen == Screen::Battle && self.t >= INTRO;
         if live || self.screen == Screen::Result {
-            let size = if prompt.is_ascii() {
-                34.0
-            } else if a.text.width(prompt, 24.0) > 600.0 {
-                20.0
-            } else {
-                24.0
-            };
-            a.text.center(prompt, W / 2.0, 282.0 - size / 2.0, size, WHITE);
+            let preferred = if prompt.is_ascii() { 34.0 } else { 24.0 };
+            a.text.in_box(prompt, gfx::rect(18.0, 263.0, 604.0, 38.0), &[preferred, 19.0, 16.0], WHITE);
         } else {
             a.text.center("准备好你的摇杆……", W / 2.0, 270.0, 24.0, rgb(200, 190, 240));
         }
@@ -788,9 +782,9 @@ impl Game {
                 continue;
             }
             let opt = &b.round.options[i];
-            let size = if a.text.width(opt, 22.0) > w - 14.0 { 18.0 } else { 22.0 };
             let c = if missed[0] && missed[1] { rgb(150, 140, 170) } else { WHITE };
-            a.text.center(opt, x + w / 2.0, y + h / 2.0 - size / 2.0 + 6.0, size, c);
+            let padding = if missed.contains(&true) { 24.0 } else { 10.0 };
+            a.text.in_box(opt, gfx::rect(x + padding, y + 22.0, w - 2.0 * padding, h - 28.0), &[22.0, 18.0, 16.0], c);
             for p in 0..2 {
                 if missed[p] {
                     let mx = if p == 0 { x + 10.0 } else { x + w - 22.0 };

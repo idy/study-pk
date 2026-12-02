@@ -12,6 +12,7 @@ pub struct Capture {
     step: usize,
     n: u32,
     hits: u32,
+    check_layout: bool,
 }
 
 fn aim(g: &mut Game, p: usize, right: bool) {
@@ -24,7 +25,8 @@ impl Capture {
     pub fn from_env() -> Option<Capture> {
         let dir = PathBuf::from(std::env::var_os("STUDY_PK_CAPTURE")?);
         std::fs::create_dir_all(&dir).ok()?;
-        Some(Capture { dir, step: 0, n: 0, hits: 0 })
+        let check_layout = std::env::var_os("STUDY_PK_CAPTURE_LAYOUT").is_some();
+        Some(Capture { dir, step: 0, n: 0, hits: 0, check_layout })
     }
 
     fn advance(&mut self) {
@@ -67,6 +69,19 @@ impl Capture {
                 }
             }
             4 if g.screen == Screen::Battle && g.time() > INTRO + 0.6 => {
+                if self.check_layout {
+                    let battle = g.battle_mut().unwrap();
+                    let prompt = "如果在同一高度同时放开两个质量不同的小球，并且可以忽略空气阻力 air resistance，下面哪一种说法最符合实验结果？";
+                    if battle.round.prompt != prompt {
+                        battle.round.prompt = prompt.to_owned();
+                        battle.round.options = [
+                            "两个小球同时落地 at the same time", "质量较大的小球 first", "质量较小的小球 first",
+                            "小球都不会落地 remain still", "先后顺序不确定", "需要知道颜色",
+                        ].map(str::to_owned).into();
+                        battle.round.correct = 0;
+                        return (f, None, false);
+                    }
+                }
                 aim(g, 1, false);
                 shot = Some("4-battle");
                 self.advance();

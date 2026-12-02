@@ -47,6 +47,7 @@ fn main() {
             (frame, shot, done) = c.next(&mut game);
         }
         game.update(&frame, dt, &assets);
+        assets.text.begin_frame();
         unsafe {
             ffi::BeginTextureMode(target);
             ffi::ClearBackground(gfx::rgb(0, 0, 0));
@@ -73,7 +74,9 @@ fn main() {
             break;
         }
     }
+    drop(assets);
     unsafe {
+        ffi::UnloadRenderTexture(target);
         ffi::CloseAudioDevice();
         ffi::CloseWindow();
     }

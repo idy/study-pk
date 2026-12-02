@@ -26,4 +26,4 @@ With two gamepads, each player uses their own stick or D-pad and A. On a keyboar
 
 ## Credits
 
-Code, hero art, stages, sound effects and questions by the Study PK project, MIT-licensed. Text uses Noto Sans SC under the SIL Open Font License.
+Code, hero art, stages, sound effects and questions by the Study PK project, MIT-licensed. The game uses Gizlet Sans when available. The packaged fallback fonts are Inter and Space Grotesk (SIL Open Font License) and Droid Sans Fallback (Apache 2.0).
