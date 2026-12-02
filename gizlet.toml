@@ -8,13 +8,56 @@ subcategories = []
 color = "#2A1D63"
 license = "MIT"
 runtime = 1
-icon = "assets/icon.png"
+icon = "store/icon.png"
+cover = "store/cover.png"
+screenshots = [
+    "store/screenshots/4-battle.png",
+    "store/screenshots/5-special.png",
+    "store/screenshots/2-select.png",
+    "store/screenshots/1-stage.png",
+    "store/screenshots/3-vs.png",
+    "store/screenshots/6-result.png",
+]
 
 [names]
 zh-CN = "知识擂台"
 
 [descriptions]
 zh-CN = "同屏双人知识格斗：选场景、选历史名人，和对手抢答，谁先答对谁出招。"
+
+[about]
+en = "store/about/en.md"
+zh-CN = "store/about/zh-CN.md"
+
+[[controls]]
+button = "dpad"
+action = "1P: move the cursor (the left stick works too)"
+actions = { zh-CN = "1P 移动光标（也可用左摇杆）" }
+
+[[controls]]
+button = "l"
+action = "1P: lock in the answer"
+actions = { zh-CN = "1P 锁定答案" }
+
+[[controls]]
+button = "r"
+action = "2P: lock in the answer; 2P steers with the right stick"
+actions = { zh-CN = "2P 锁定答案；2P 用右摇杆移动光标" }
+
+[[controls]]
+button = "a"
+action = "Confirm in menus"
+actions = { zh-CN = "菜单确认" }
+
+[[controls]]
+button = "b"
+action = "Back in menus"
+actions = { zh-CN = "菜单返回" }
+
+[[controls]]
+button = "start"
+action = "Pause the battle"
+actions = { zh-CN = "暂停对战" }
 
 [[packages]]
 target = "aarch64-unknown-linux-gnu"

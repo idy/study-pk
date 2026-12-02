@@ -50,8 +50,19 @@ On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin 
 - `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
 - `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
 - `gizlet.toml`: Store metadata and the packages for each platform.
+- `store/`: Store listing art and its sources. `store/make_art.py` builds the cover and icon from `store/sheets/` and copies screenshots made with the capture mode; `store/about/` holds the long descriptions.
 - `scripts/package.sh`, `scripts/pack.py`: build and pack `.gzl` files.
 - `assets/`: fighters, stages, font and sounds. Sources and licenses are in `ASSETS.md`.
+
+## Store art
+
+```sh
+cargo build --locked
+STUDY_PK_CAPTURE=/tmp/study-pk-shots ./target/debug/study-pk
+python3 store/make_art.py /tmp/study-pk-shots   # needs Pillow
+```
+
+Then review `store/cover.png`, `store/icon.png` (and its 64×64 preview) and `store/screenshots/` before committing.
 
 ## License
 
