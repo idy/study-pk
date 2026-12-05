@@ -116,7 +116,7 @@ impl Capture {
                 if n == 20 {
                     aim(g, 1, false);
                     f.players[1].confirm = true;
-                } else if n % 70 == 0 {
+                } else if n.is_multiple_of(70) {
                     aim(g, 0, true);
                     f.players[0].confirm = true;
                 }

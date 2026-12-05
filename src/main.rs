@@ -1,8 +1,6 @@
 //! Study PK · 知识擂台: a same-screen quiz fighting game for two players.
 
 mod capture;
-#[cfg(all(target_os = "linux", feature = "gizlet-os"))]
-mod evdev;
 mod game;
 mod gfx;
 mod input;

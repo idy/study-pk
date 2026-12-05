@@ -262,7 +262,7 @@ impl Battle {
             s.correct += 1;
             self.combo[player] += 1;
             s.best_combo = s.best_combo.max(self.combo[player]);
-            let special = self.combo[player] % COMBO_FOR_SPECIAL == 0;
+            let special = self.combo[player].is_multiple_of(COMBO_FOR_SPECIAL);
             let damage = if special { SPECIAL_DAMAGE } else { HIT_DAMAGE };
             let foe = 1 - player;
             self.hp[foe] = (self.hp[foe] - damage).max(0);

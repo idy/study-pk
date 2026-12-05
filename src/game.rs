@@ -71,11 +71,15 @@ pub struct Assets {
     pub sfx: Sfx,
 }
 
+pub fn font_seed_sources() -> Vec<&'static str> {
+    let mut sources = vec![include_str!("game.rs"), include_str!("rules.rs"), include_str!("capture.rs")];
+    sources.extend(STAGES.iter().map(|s| s.bank));
+    sources
+}
+
 impl Assets {
     pub fn load(dir: &Path) -> Assets {
-        let mut sources = vec![include_str!("game.rs"), include_str!("rules.rs")];
-        sources.extend(STAGES.iter().map(|s| s.bank));
-        let text = Text::load(&sources);
+        let text = Text::load(&font_seed_sources());
         let heroes = HEROES
             .iter()
             .map(|h| {
@@ -360,12 +364,12 @@ impl Game {
         let mut events = Vec::new();
         if let Some(b) = self.battle.as_mut() {
             if self.t >= INTRO && b.outcome.is_none() {
-                for p in 0..2 {
-                    if let Some(d) = f.players[p].dir {
+                for (p, player) in f.players.iter().enumerate() {
+                    if let Some(d) = player.dir {
                         b.steer(p, d);
                         a.sfx.play("move");
                     }
-                    if f.players[p].confirm {
+                    if player.confirm {
                         events.push(b.confirm(p));
                     }
                 }
@@ -496,11 +500,12 @@ impl Game {
         let hint = self.hint(
             "十字键 选择场景　A 确认　B 退出",
             "摇杆/十字键 选择场景　A 确认　B 退出",
-            "WASD/方向键 选择场景　F/Enter 确认　Esc 退出",
+            "WASD/方向键 选择场景　Enter/Space 确认　Backspace/J 退出",
         );
         a.text.center(hint, W / 2.0, 446.0, 16.0, rgb(221, 213, 255));
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn draw_hero(&self, a: &Assets, k: usize, pose: Pose, x: f32, y: f32, scale: f32, flip: bool, flash: f32) {
         let dir = if flip { -1.0 } else { 1.0 };
         let t = self.t;
@@ -580,7 +585,7 @@ impl Game {
         let (l1, l2) = match self.pads {
             PadMode::Single => ("1P：左摇杆/十字键 选择，L1 确认", "2P：右摇杆 选择，R1 确认　B 返回"),
             PadMode::Dual => ("各自用摇杆或十字键选择", "A 确认　B 取消"),
-            PadMode::None => ("1P：WASD 选择，F 确认，R 取消", "2P：方向键 选择，Enter 确认，Backspace 取消"),
+            PadMode::None => ("1P：WASD/方向键 选择，Q 确认", "2P：R/F/U/I 选择，E 确认　Backspace/J 返回"),
         };
         a.text.center(l1, W / 2.0, 428.0, 15.0, rgb(221, 213, 255));
         a.text.center(l2, W / 2.0, 450.0, 15.0, rgb(221, 213, 255));
@@ -806,7 +811,7 @@ impl Game {
             let tag = match self.pads {
                 PadMode::Single => ["1P · L1", "2P · R1"][p],
                 PadMode::Dual => ["1P · A", "2P · A"][p],
-                PadMode::None => ["1P · F", "2P · Enter"][p],
+                PadMode::None => ["1P · Q", "2P · E"][p],
             };
             let label = if locked { if p == 0 { "1P 冷却" } else { "2P 冷却" } } else { tag };
             let tw = a.text.width(label, 13.0) + 10.0;
@@ -837,7 +842,7 @@ impl Game {
         let rate = |p: usize| {
             let s = b.stats[p];
             let n = s.correct + s.wrong;
-            if n == 0 { 0 } else { s.correct * 100 / n }
+            (s.correct * 100).checked_div(n).unwrap_or(0)
         };
         let rows: [(&str, [String; 2]); 4] = [
             ("答对", [b.stats[0].correct.to_string(), b.stats[1].correct.to_string()]),
@@ -852,14 +857,14 @@ impl Game {
                 a.text.center(&vals[p], cols[p], y, 16.0, WHITE);
             }
         }
-        let hint = self.hint("A 再来一局　B 重新选择", "A 再来一局　B 重新选择", "F/Enter 再来一局　Esc 重新选择");
+        let hint = self.hint("A 再来一局　B 重新选择", "A 再来一局　B 重新选择", "Enter/Space/K 再来一局　Backspace/J 重新选择");
         a.text.center(hint, W / 2.0, 454.0, 16.0, rgb(217, 210, 255));
     }
 
     fn draw_pause(&self, a: &Assets) {
         gfx::fill(0.0, 0.0, W, H, rgba(0, 0, 0, 190));
         a.text.center_outlined("暂停", W / 2.0, 170.0, 56.0, GOLD, INK);
-        let hint = self.hint("Start 继续　B 返回选角", "Start 继续　B 返回选角", "P 继续　Esc 返回选角");
+        let hint = self.hint("Start 继续　B 返回选角", "Start 继续　B 返回选角", "P 继续　Backspace/J 返回选角");
         a.text.center(hint, W / 2.0, 250.0, 18.0, WHITE);
     }
 }
@@ -884,6 +889,50 @@ mod tests {
                 let f = root.join("assets/fighters").join(h.id).join(format!("{p}.png"));
                 assert!(f.is_file(), "missing {}", f.display());
             }
+        }
+    }
+
+    #[test]
+    fn font_seed_covers_all_ui_and_question_glyphs() {
+        let mut fonts = rayui::platform::fonts::Fonts::new(font_seed_sources());
+        for hero in &HEROES {
+            for s in [hero.name, hero.tag, hero.skill, hero.quote] {
+                assert!(!fonts.ensure(s), "unseeded glyph in hero text: {s}");
+            }
+        }
+        for (idx, stage) in STAGES.iter().enumerate() {
+            for s in [stage.name_zh, stage.name_en, stage.subject_zh, stage.subject_en] {
+                assert!(!fonts.ensure(s), "unseeded glyph in stage text: {s}");
+            }
+            for q in rules::stage_bank(idx) {
+                assert!(!fonts.ensure(&q.prompt), "unseeded glyph in prompt: {}", q.prompt);
+                assert!(!fonts.ensure(&q.answer), "unseeded glyph in answer: {}", q.answer);
+                for w in &q.wrongs {
+                    assert!(!fonts.ensure(w), "unseeded glyph in option: {w}");
+                }
+            }
+        }
+        for ui in [
+            "知识擂台",
+            "STUDY PK · 选择对战场景",
+            "选择角色",
+            "READY!",
+            "选择中…",
+            "准备好你的摇杆……",
+            "冷却",
+            "1P 冷却",
+            "2P 冷却",
+            "平局！",
+            "不分胜负，再来一局！",
+            "暂停",
+            "答对",
+            "答错",
+            "正确率",
+            "最高连击",
+            "必杀",
+            "「」",
+        ] {
+            assert!(!fonts.ensure(ui), "unseeded glyph in UI string: {ui}");
         }
     }
 }

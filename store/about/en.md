@@ -17,7 +17,7 @@ Two players, one handheld, one question at a time. Whoever locks in the right an
 - 2P: right stick to move, R1 to confirm.
 - Start pauses a battle; B goes back in menus.
 
-With two gamepads, each player uses their own stick or D-pad and A. On a keyboard, 1P uses WASD and F, 2P the arrow keys and Enter.
+With two gamepads, each player uses their own stick or D-pad and A. On a keyboard (default Gizlet bindings, customizable in Settings → Controllers), 1P uses WASD or the arrow keys with Q, 2P uses R/F/U/I with E, and Backspace or J goes back.
 
 ## Tips
 
