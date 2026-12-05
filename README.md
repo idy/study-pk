@@ -15,13 +15,15 @@ It is built for a quick break between classes: a round lasts about two minutes a
 
 ## Controls
 
+Controls come through [gizlet-device-input](https://github.com/gizlet/device-input): desktop Launchers pass the profile's mapping in `GIZLET_INPUT_CONFIG` (**Settings → Controllers**), Gizlet OS applies `GIZLET_SWAP_AB`, and `Escape`, `Tab`, `F1`–`F12` and modifier keys stay reserved for the system and browser.
+
 | Action | 1P | 2P |
 | --- | --- | --- |
-| R36S | Left stick or D-pad to move, L1 to confirm | Right stick to move, R1 to confirm |
-| Keyboard | `W` `A` `S` `D`, `F` to confirm, `R` to go back | Arrow keys, `Enter` to confirm, `Backspace` to go back |
-| Two gamepads | Gamepad 1: stick or D-pad, A or L1 | Gamepad 2: stick or D-pad, A or R1 |
+| R36S / single gamepad | Left stick or D-pad to move, `L1` to confirm | Right stick to move (`Y`/`X` also step left/right), `R1` to confirm |
+| Keyboard (defaults) | `W` `A` `S` `D` or Arrow keys to move, `Q` (`L1`) to confirm | `R` / `F` (right stick up/down) and `U` / `I` (`Y`/`X`, left/right) to move, `E` (`R1`) to confirm |
+| Two gamepads | Gamepad 1: stick or D-pad, `A`/`L1`/`R1` to confirm, `B` to go back | Gamepad 2: stick or D-pad, `A`/`L1`/`R1` to confirm, `B` to go back |
 
-B (or `Esc`) goes back on menus. Start pauses a battle; Select returns to the Launcher from the title screen.
+Menus use `A` (`Space`, `Enter` or `K`) to confirm, `B` (`Backspace` or `J`) to go back or exit from the stage screen, and `Start` (`P`) to pause a battle. You can also bind `right_stick_left` and `right_stick_right` in `GIZLET_INPUT_CONFIG`.
 
 ## Platforms
 
@@ -45,8 +47,8 @@ On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin 
 - `src/main.rs`: window, main loop and scaling the 640×480 canvas to the window.
 - `src/game.rs`: the screens: stage select, hero select, VS intro, battle, results and pause.
 - `src/rules.rs`: battle rules, question banks and the answer grid, with their tests.
-- `src/input.rs`: maps the keyboard, gamepads and the handheld's controls to two players. `src/evdev.rs` reads the handheld on Gizlet OS.
-- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.1.1. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
+- `src/input.rs`: maps the Gizlet controls from [gizlet-device-input](https://github.com/gizlet/device-input) (`v1.4.2`, including evdev on `gizlet-os`, raylib gamepads/keyboard, `GIZLET_INPUT_CONFIG` and `GIZLET_SWAP_AB`) to two players.
+- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.4.1. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
 - `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
 - `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
 - `gizlet.toml`: Store metadata and the packages for each platform.

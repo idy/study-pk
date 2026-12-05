@@ -33,7 +33,11 @@ metadata = json.loads(subprocess.check_output([
     "cargo", "metadata", "--locked", "--offline", "--format-version=1", "--filter-platform", target,
 ]))
 rayui = next(Path(pkg["manifest_path"]).parent for pkg in metadata["packages"] if pkg["name"] == "rayui")
+device_input = next(
+    Path(pkg["manifest_path"]).parent for pkg in metadata["packages"] if pkg["name"] == "gizlet-device-input"
+)
 shutil.copyfile(rayui / "LICENSE", app / "licenses/rayui-MIT.txt")
+shutil.copyfile(device_input / "LICENSE", app / "licenses/gizlet-device-input-MIT.txt")
 for notice in ("Inter-OFL.txt", "SpaceGrotesk-OFL.txt", "DroidSansFallback-LICENSE.txt"):
     shutil.copyfile(rayui / "fonts" / notice, app / "licenses" / notice)
 manifest["icon"] = "icon.png"
