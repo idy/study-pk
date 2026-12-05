@@ -16,7 +16,7 @@ Run these from the repository root. `./scripts/dev.sh test` must pass before eac
 ## Gizlet rules
 
 - `gizlet.toml` describes the app for the Store and devices, as the [format specification](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md) defines. Keep `id`, the package targets, and the save layout compatible with released versions.
-- A changed `version` on `main` publishes a Store release through CI. Change it only for an agreed release.
+- Every push to `main` publishes `<version>-dev.<run number>` to the Store's dev channel. To publish a stable release, tag a commit on `main` with `v<version>`, then open a pull request that raises `version`. Keep the version in `gizlet.toml` plain, without a `-` or `+` suffix.
 - Design for the R36S: a 640×480 screen, every menu usable with the D-pad, A, and B, and keyboard equivalents on desktop via `gizlet-device-input` (`GIZLET_INPUT_CONFIG`, `GIZLET_SWAP_AB`, and reserved-key exclusion). In battle, 1P uses the left stick or D-pad with L1 and 2P the right stick with R1.
 - Keep saves and app state under `GIZLET_SAVE_DIR`. Choose localized text from `GIZLET_LANG`.
 - Keep `gizlet-device-input/evdev` behind the `gizlet-os` feature (`cfg(all(target_os = "linux", feature = "gizlet-os"))`) and load assets relative to the package folder.
