@@ -47,8 +47,8 @@ On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin 
 - `src/main.rs`: window, main loop and scaling the 640×480 canvas to the window.
 - `src/game.rs`: the screens: stage select, hero select, VS intro, battle, results and pause.
 - `src/rules.rs`: battle rules, question banks and the answer grid, with their tests.
-- `src/input.rs`: maps the Gizlet controls from [gizlet-device-input](https://github.com/gizlet/device-input) (`v1.4.2`, including evdev on `gizlet-os`, raylib gamepads/keyboard, `GIZLET_INPUT_CONFIG` and `GIZLET_SWAP_AB`) to two players.
-- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.4.1. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
+- `src/input.rs`: maps the Gizlet controls from [gizlet-device-input](https://github.com/gizlet/device-input) (`v2.0.0`, including evdev on `gizlet-os`, raylib gamepads/keyboard, `GIZLET_INPUT_CONFIG` and `GIZLET_SWAP_AB`) to two players.
+- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.5.0. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
 - `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
 - `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
 - `gizlet.toml`: Store metadata and the packages for each platform.
