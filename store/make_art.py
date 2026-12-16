@@ -5,7 +5,6 @@ SHOTS_DIR holds the PNGs written by `STUDY_PK_CAPTURE=SHOTS_DIR ./target/debug/s
 Needs Pillow.
 """
 
-import shutil
 import sys
 from pathlib import Path
 
@@ -95,7 +94,7 @@ def screenshots(shots):
     dest = STORE / "screenshots"
     dest.mkdir(exist_ok=True)
     for path in sorted(Path(shots).glob("*.png")):
-        shutil.copyfile(path, dest / path.name)
+        Image.open(path).convert("RGB").save(dest / path.name, optimize=True)
 
 
 if __name__ == "__main__":

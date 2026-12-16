@@ -17,10 +17,10 @@ Run these from the repository root. `./scripts/dev.sh test` must pass before eac
 
 - `gizlet.toml` describes the app for the Store and devices, as the [format specification](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md) defines. Keep `id`, the package targets, and the save layout compatible with released versions.
 - Every push to `main` publishes `<version>-dev.<run number>` to the Store's dev channel. To publish a stable release, tag a commit on `main` with `v<version>`, then open a pull request that raises `version`. Keep the version in `gizlet.toml` plain, without a `-` or `+` suffix.
-- Design for the R36S: a 640×480 screen, every menu usable with the D-pad, A, and B, and keyboard equivalents on desktop via `gizlet-device-input` (`GIZLET_INPUT_CONFIG`, `GIZLET_SWAP_AB`, and reserved-key exclusion). In battle, 1P uses the left stick or D-pad with L1 and 2P the right stick with R1.
+- Design for the R36S's D-pad, A, and B on every screen, with keyboard equivalents on desktop via `gizlet-device-input` (`GIZLET_INPUT_CONFIG`, `GIZLET_SWAP_AB`, and reserved-key exclusion). Lay out from the screen's actual size, never a fixed resolution: the same package runs on the R36S (640×480), the R36MAX2 (1024×768), and desktop windows of any size, so check at least 640×480, 1024×768, and a wide resized desktop window. In battle, 1P uses the left stick or D-pad with L1 and 2P the right stick with R1.
 - Keep saves and app state under `GIZLET_SAVE_DIR`. Choose localized text from `GIZLET_LANG`.
 - Keep `gizlet-device-input/evdev` behind the `gizlet-os` feature (`cfg(all(target_os = "linux", feature = "gizlet-os"))`) and load assets relative to the package folder.
 - Ship only code and assets the project may redistribute. Record each third-party asset in `ASSETS.md` and keep the license notices of copied code.
 - Keep `README.md` and this file current when commands, controls, structure, or rules change.
 
-Started with [gizlet/skill](https://github.com/gizlet/skill) at bde2005. Use its migration guide to adopt newer conventions.
+Started with [gizlet/skill](https://github.com/gizlet/skill) at bde2005; updated to a4b8e6a for responsive screen sizing, 1024×768 Store screenshots, and repository conventions. Use its migration guide to adopt newer conventions.

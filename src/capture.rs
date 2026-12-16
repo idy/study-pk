@@ -1,6 +1,7 @@
 //! Capture mode: with `STUDY_PK_CAPTURE=DIR`, the game plays a scripted match
-//! and writes a 640×480 PNG of each key screen to DIR, then exits. Used to
-//! check the screens and to make the Store screenshots.
+//! and writes a PNG of each key screen to DIR (1024×768 by default, or
+//! `STUDY_PK_WINDOW=WxH`), then exits. Used to verify layouts across screen
+//! sizes and to make the Store screenshots.
 
 use crate::game::{Game, Screen, INTRO};
 use crate::input::Frame;

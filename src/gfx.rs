@@ -3,7 +3,7 @@
 
 use raylib_sys::{self as ffi, Color, Rectangle, Texture2D, Vector2};
 use rayui::{paint::Painter, platform::fonts::{Fonts, Weight}, theme::Theme};
-use std::cell::{RefCell, RefMut};
+use std::cell::{Cell, RefCell, RefMut};
 use std::ffi::CString;
 use std::path::{Path, PathBuf};
 
@@ -42,11 +42,19 @@ pub fn frame(x: f32, y: f32, w: f32, h: f32, thick: f32, c: Color) {
 }
 
 pub fn vgrad(x: f32, y: f32, w: f32, h: f32, top: Color, bottom: Color) {
-    unsafe { ffi::DrawRectangleGradientV(x as i32, y as i32, w as i32, h as i32, top, bottom) }
+    let x0 = x.floor() as i32;
+    let y0 = y.floor() as i32;
+    let w0 = ((x + w).ceil() as i32 - x0).max(0);
+    let h0 = ((y + h).ceil() as i32 - y0).max(0);
+    unsafe { ffi::DrawRectangleGradientV(x0, y0, w0, h0, top, bottom) }
 }
 
 pub fn hgrad(x: f32, y: f32, w: f32, h: f32, left: Color, right: Color) {
-    unsafe { ffi::DrawRectangleGradientH(x as i32, y as i32, w as i32, h as i32, left, right) }
+    let x0 = x.floor() as i32;
+    let y0 = y.floor() as i32;
+    let w0 = ((x + w).ceil() as i32 - x0).max(0);
+    let h0 = ((y + h).ceil() as i32 - y0).max(0);
+    unsafe { ffi::DrawRectangleGradientH(x0, y0, w0, h0, left, right) }
 }
 
 pub fn circle(x: f32, y: f32, r: f32, c: Color) {
@@ -62,7 +70,7 @@ pub fn line(x0: f32, y0: f32, x1: f32, y1: f32, thick: f32, c: Color) {
 }
 
 pub fn ellipse(x: f32, y: f32, rx: f32, ry: f32, c: Color) {
-    unsafe { ffi::DrawEllipse(x as i32, y as i32, rx, ry, c) }
+    unsafe { ffi::DrawEllipse(x.round() as i32, y.round() as i32, rx, ry, c) }
 }
 
 /// Draws with additive blending, for glows and hit flashes.
@@ -164,23 +172,35 @@ pub fn portrait(s: &Sprite, x: f32, y: f32, w: f32, h: f32, flip: bool) {
     unsafe { ffi::DrawTexturePro(s.tex, src, rect(x, y, w, h), v(0.0, 0.0), 0.0, WHITE) }
 }
 
-pub struct Text(RefCell<Painter>);
+pub struct Text {
+    painter: RefCell<Painter>,
+    ui_scale: Cell<f32>,
+}
 
 impl Text {
     pub fn load(sources: &[&str]) -> Text {
         let mut painter = Painter::new(Fonts::new(sources.iter().copied()), Theme::default());
         painter.scale = 1.0;
-        Text(RefCell::new(painter))
+        painter.dpi = 1.0;
+        Text { painter: RefCell::new(painter), ui_scale: Cell::new(1.0) }
     }
 
-    pub fn begin_frame(&self) {
-        self.0.borrow_mut().begin_frame();
+    pub fn begin_frame(&self, ui_scale: f32, dpi: f32) {
+        let ui_scale = ui_scale.max(0.25);
+        let dpi = dpi.max(1.0);
+        self.ui_scale.set(ui_scale);
+        let mut painter = self.painter.borrow_mut();
+        painter.scale = 1.0;
+        painter.dpi = dpi;
+        painter.fonts.sync_body_bucket_for_scale(ui_scale, dpi);
+        painter.begin_frame();
     }
 
     fn painter(&self, size: f32) -> (RefMut<'_, Painter>, Weight) {
-        let mut painter = self.0.borrow_mut();
-        let (atlas_px, weight) = if size <= 26.0 { (24.0, Weight::Regular) } else { (56.0, Weight::Bold) };
-        painter.dpi = atlas_px / size;
+        let painter = self.painter.borrow_mut();
+        // Decide Regular vs Bold from the unscaled logical size so typography
+        // weight stays consistent from 640×480 to 4K.
+        let weight = if size / self.ui_scale.get() <= 26.0 { Weight::Regular } else { Weight::Bold };
         (painter, weight)
     }
 
@@ -195,7 +215,8 @@ impl Text {
     }
 
     pub fn in_box(&self, text: &str, bounds: Rectangle, sizes: &[f32], color: Color) {
-        for &size in sizes {
+        for (idx, &size) in sizes.iter().enumerate() {
+            let last = idx + 1 == sizes.len();
             let (mut painter, weight) = self.painter(size);
             let lines = if painter.measure(text, size, weight) <= bounds.width && !text.contains('\n') {
                 vec![text.to_owned()]
@@ -203,10 +224,10 @@ impl Text {
                 painter.wrap(text, bounds.width, size, weight)
             };
             let capacity = (bounds.height / size) as usize;
-            if lines.len() > capacity && Some(&size) != sizes.last() {
+            if (capacity == 0 || lines.len() > capacity) && !last {
                 continue;
             }
-            let count = lines.len().min(capacity);
+            let count = lines.len().min(capacity.max(1));
             let top = bounds.y + (bounds.height - count as f32 * size) / 2.0;
             for (index, line) in lines.iter().take(count).enumerate() {
                 let shortened;
@@ -226,14 +247,29 @@ impl Text {
         self.draw(s, cx - self.width(s, size) / 2.0, y, size, c);
     }
 
+    /// Draws `s` centered horizontally at `cx`, shrinking the font size only if
+    /// needed to stay within `max_w`.
+    pub fn center_fit(&self, s: &str, cx: f32, y: f32, max_w: f32, size: f32, c: Color) {
+        let w = self.width(s, size);
+        let fitted = if w > max_w && w > 0.0 { (size * max_w / w).max(8.0) } else { size };
+        self.center(s, cx, y + (size - fitted) * 0.5, fitted, c);
+    }
+
     pub fn right(&self, s: &str, rx: f32, y: f32, size: f32, c: Color) {
         self.draw(s, rx - self.width(s, size), y, size, c);
     }
 
     pub fn outlined(&self, s: &str, x: f32, y: f32, size: f32, c: Color, outline: Color) {
-        let d = (size / 18.0).max(1.5);
-        for (dx, dy) in [(-d, 0.0), (d, 0.0), (0.0, -d), (0.0, d), (-d, -d), (d, d), (-d, d), (d, -d)] {
-            self.draw(s, x + dx, y + dy, size, outline);
+        let d = (size / 18.0).max(1.5 * self.ui_scale.get());
+        let dirs = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0), (-1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (1.0, -1.0)];
+        for (dx, dy) in dirs {
+            self.draw(s, x + dx * d, y + dy * d, size, outline);
+        }
+        if d > 2.2 {
+            let inner = d * 0.5;
+            for (dx, dy) in dirs {
+                self.draw(s, x + dx * inner, y + dy * inner, size, outline);
+            }
         }
         self.draw(s, x, y, size, c);
     }
@@ -253,6 +289,9 @@ pub struct Sfx {
 impl Sfx {
     pub fn load(dir: &Path) -> Sfx {
         let mut sounds = Vec::new();
+        if !unsafe { ffi::IsAudioDeviceReady() } {
+            return Sfx { sounds };
+        }
         for name in SOUNDS {
             let p = dir.join("assets/audio").join(format!("{name}.wav"));
             if p.is_file() {

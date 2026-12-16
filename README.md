@@ -27,7 +27,7 @@ Menus use `A` (`Space`, `Enter` or `K`) to confirm, `B` (`Backspace` or `J`) to 
 
 ## Platforms
 
-Gizlet OS on the R36S (640×480), Windows x64 and macOS (Apple silicon and Intel).
+Gizlet OS handhelds (R36S at 640×480, R36MAX2 at 1024×768, and other panel sizes via `InitWindow(0, 0)`), Windows x64, and macOS (Apple silicon and Intel) in a resizable, high-DPI window. Every screen lays out dynamically from the current display or window size without letterboxing.
 
 ## Development
 
@@ -44,12 +44,12 @@ On macOS, run `rustup target add aarch64-unknown-linux-gnu aarch64-apple-darwin 
 
 ## Key files
 
-- `src/main.rs`: window, main loop and scaling the 640×480 canvas to the window.
-- `src/game.rs`: the screens: stage select, hero select, VS intro, battle, results and pause.
+- `src/main.rs`: window/display setup (`InitWindow(0, 0)` on Gizlet OS; resizable high-DPI window on desktop; `STUDY_PK_WINDOW=WxH` override) and main loop.
+- `src/game.rs`: responsive `Layout` and the screens: stage select, hero select, VS intro, battle, results and pause.
 - `src/rules.rs`: battle rules, question banks and the answer grid, with their tests.
 - `src/input.rs`: maps the Gizlet controls from [gizlet-device-input](https://github.com/gizlet/device-input) (`v2.0.0`, including evdev on `gizlet-os`, raylib gamepads/keyboard, `GIZLET_INPUT_CONFIG` and `GIZLET_SWAP_AB`) to two players.
-- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.5.0. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
-- `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR`.
+- `src/gfx.rs`: text, sprites, backgrounds and sound effects. Drawing, measuring and wrapping use rayui v0.5.1, scaling font buckets cleanly for the current resolution and DPI. When `GIZLET_FONT_DIR` contains the Runtime Gizlet Sans Regular and Bold pair, rayui uses it. Its embedded Latin and Chinese faces cover desktops and older runtimes.
+- `src/capture.rs`: `STUDY_PK_CAPTURE=DIR ./target/debug/study-pk` plays a scripted match and saves screenshots of each screen to `DIR` (1024×768 by default, or `STUDY_PK_WINDOW=WxH`).
 - `assets/questions/*.txt`: one question per line, `prompt | answer | wrong | wrong ...`; missing wrong answers are drawn from the other answers in the same stage.
 - `gizlet.toml`: Store metadata and the packages for each platform.
 - `store/`: Store listing art and its sources. `store/make_art.py` builds the cover and icon from `store/sheets/` and copies screenshots made with the capture mode; `store/about/` holds the long descriptions.
@@ -64,9 +64,9 @@ STUDY_PK_CAPTURE=/tmp/study-pk-shots ./target/debug/study-pk
 python3 store/make_art.py /tmp/study-pk-shots   # needs Pillow
 ```
 
-Then review `store/cover.png`, `store/icon.png` (and its 64×64 preview) and `store/screenshots/` before committing.
+Then review `store/cover.png`, `store/icon.png` (and its 64×64 preview) and `store/screenshots/` (1024×768) before committing.
 
-Set `STUDY_PK_CAPTURE_LAYOUT=1` during capture to exercise a long bilingual question and four mixed-language answers in the six-cell grid. Run once with the Runtime font directory and once with an empty directory to check both font paths at 640×480.
+Check layouts across screen sizes before releasing: set `STUDY_PK_WINDOW=640x480`, `1024x768`, and a wide desktop size such as `1280x720`, and set `STUDY_PK_CAPTURE_LAYOUT=1` during capture to exercise a long bilingual question and mixed-language answers in the six-cell grid (with both the Runtime font directory and an empty directory).
 
 ## License
 
